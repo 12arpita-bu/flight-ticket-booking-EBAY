@@ -24,20 +24,15 @@ public class BookingService {
     }
 
     public BookingResponse bookFlight(BookingRequest request) {
-        if (request.getFlightNumber() == null || request.getFlightNumber().isBlank()) {
-            throw new IllegalArgumentException("Flight number is required");
-        }
-        if (request.getPassengerName() == null || request.getPassengerName().isBlank()) {
-            throw new IllegalArgumentException("Passenger name is required");
-        }
+        String flightNumber = request.getFlightNumber().toUpperCase();
 
-        Flight flight = flightRepository.findByFlightNumber(request.getFlightNumber())
-                .orElseThrow(() -> new FlightNotFoundException(request.getFlightNumber()));
+        Flight flight = flightRepository.findByFlightNumber(flightNumber)
+                .orElseThrow(() -> new FlightNotFoundException(flightNumber));
 
         int remaining = flight.getAvailableSeats().decrementAndGet();
         if (remaining < 0) {
             flight.getAvailableSeats().incrementAndGet();
-            throw new NoSeatsAvailableException(request.getFlightNumber());
+            throw new NoSeatsAvailableException(flightNumber);
         }
 
         Booking booking = Booking.builder()

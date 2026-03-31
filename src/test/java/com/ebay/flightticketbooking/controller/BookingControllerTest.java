@@ -99,6 +99,20 @@ class BookingControllerTest {
     }
 
     @Test
+    void testBookFlight_ValidationError_Returns400() throws Exception {
+        BookingRequest request = new BookingRequest();
+        request.setFlightNumber("");
+        request.setPassengerName("");
+
+        mockMvc.perform(post("/api/bookings")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("Bad Request"));
+    }
+
+    @Test
     void testGetFlights_Returns200() throws Exception {
         List<Flight> flights = List.of(
                 new Flight(1L, "EK501", 150),

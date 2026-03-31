@@ -6,6 +6,7 @@ import com.ebay.flightticketbooking.dto.FlightResponse;
 import com.ebay.flightticketbooking.model.Flight;
 import com.ebay.flightticketbooking.repository.FlightRepository;
 import com.ebay.flightticketbooking.service.BookingService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,7 +30,7 @@ public class BookingController {
     }
 
     @PostMapping("/bookings")
-    public ResponseEntity<BookingResponse> bookFlight(@RequestBody BookingRequest request) {
+    public ResponseEntity<BookingResponse> bookFlight(@Valid @RequestBody BookingRequest request) {
         BookingResponse response = bookingService.bookFlight(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }

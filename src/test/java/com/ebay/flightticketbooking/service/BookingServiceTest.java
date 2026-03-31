@@ -72,7 +72,7 @@ class BookingServiceTest {
         when(flightRepository.findByFlightNumber("INVALID")).thenReturn(Optional.empty());
 
         BookingRequest request = new BookingRequest();
-        request.setFlightNumber("INVALID");
+        request.setFlightNumber("invalid");
         request.setPassengerName("John Doe");
 
         assertThrows(FlightNotFoundException.class, () -> bookingService.bookFlight(request));
@@ -87,19 +87,22 @@ class BookingServiceTest {
     }
 
     @Test
-    void testBookFlight_MissingPassengerName() {
+    void testBookFlight_CaseInsensitiveFlightNumber() {
+        when(flightRepository.findByFlightNumber("EK501")).thenReturn(Optional.of(flight));
+        when(bookingRepository.save(any(Booking.class))).thenAnswer(invocation -> {
+            Booking booking = invocation.getArgument(0);
+            booking.setId(1L);
+            return booking;
+        });
+
         BookingRequest request = new BookingRequest();
-        request.setFlightNumber("EK501");
-        request.setPassengerName("");
+        request.setFlightNumber("ek501");
+        request.setPassengerName("Jane Doe");
+        request.setPassengerEmail("jane@example.com");
 
-        assertThrows(IllegalArgumentException.class, () -> bookingService.bookFlight(request));
-    }
+        BookingResponse response = bookingService.bookFlight(request);
 
-    @Test
-    void testBookFlight_MissingFlightNumber() {
-        BookingRequest request = new BookingRequest();
-        request.setPassengerName("John Doe");
-
-        assertThrows(IllegalArgumentException.class, () -> bookingService.bookFlight(request));
+        assertEquals("EK501", response.getFlightNumber());
+        assertEquals("CONFIRMED", response.getStatus());
     }
 }
